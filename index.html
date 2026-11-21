@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تعاونية القدس</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
+<style>
+:root{--bg:#FBF7EC;--card:#fff;--ink:#17261E;--mute:#5E7266;--line:#DCE4DA;--pri:#1F4D3A;--onpri:#fff;--gold:#C9962B;--acc:#9A6A0E;--bad:#A8362B;--good:#1F7A4D;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111A15;--card:#1A261F;--ink:#E8F0EA;--mute:#9DB1A4;--line:#2B3C32;--pri:#5FB48A;--onpri:#0E1A13;--gold:#E0B04A;--bad:#E57C70;--good:#6CCB98;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111A15;--card:#1A261F;--ink:#E8F0EA;--mute:#9DB1A4;--line:#2B3C32;--pri:#5FB48A;--onpri:#0E1A13;--gold:#E0B04A;--bad:#E57C70;--good:#6CCB98;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif;padding-bottom:84px}
+header{background:linear-gradient(135deg,var(--pri),color-mix(in srgb,var(--pri) 70%,#2E8B6A));color:var(--onpri);padding:18px 16px 16px;border-bottom:5px solid var(--gold)}
+header h1{margin:0;font-size:24px;font-weight:800}
+header p{margin:2px 0 12px;opacity:.85;font-size:14px}
+.role{display:inline-flex;border:1.5px solid color-mix(in srgb,var(--onpri) 55%,transparent);border-radius:999px;overflow:hidden}
+.role button{background:none;border:0;color:var(--onpri);padding:6px 16px;font:inherit;font-size:14px;cursor:pointer}
+.role button[aria-pressed=true]{background:var(--onpri);color:var(--pri);font-weight:700}
+main{padding:14px 14px 0;max-width:640px;margin:0 auto}
+h2{font-size:19px;margin:6px 0 10px;color:var(--pri);border-bottom:2px solid var(--gold);display:inline-block;padding-bottom:2px}
+.card{background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.mute{color:var(--mute);font-size:14px}
+.big{font-size:40px;font-weight:800;line-height:1.1;color:var(--acc)}
+label{display:block;font-size:14px;color:var(--mute);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+button.p{width:100%;margin-top:12px;padding:11px;border:0;border-radius:8px;background:var(--pri);color:var(--onpri);font:inherit;font-weight:700;cursor:pointer}
+button.x{background:none;border:0;color:var(--bad);font:inherit;font-size:14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.in{color:var(--good);font-weight:700}.out{color:var(--bad);font-weight:700}
+.empty{text-align:center;color:var(--mute);padding:22px 8px}
+nav{position:fixed;inset:auto 0 0 0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;border:0;padding:12px 2px;font:inherit;font-size:12px;color:var(--mute);cursor:pointer;border-top:3px solid transparent}
+nav button[aria-current=page]{color:var(--pri);font-weight:800;border-top-color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--acc:#E0B04A}}:root[data-theme="dark"]{--acc:#E0B04A}
+</style></head><body>
+<header>
+  <h1>تعاونية القدس</h1>
+  <p>تسيير الأعضاء والحليب والحسابات</p>
+  <div class="role" role="group" aria-label="نوع الحساب">
+    <button id="rW">عامل</button><button id="rA">مسؤول</button><button id="rM">دخول</button><button id="rX" style="display:none">خروج</button>
+  </div>
+</header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<script>
+/* ===== إعدادات Firebase: بدّل كل PASTE_HERE بالقيم من مشروعك ===== */
+window.FBCFG={apiKey:"AIzaSyBjVJuGLrxlEdjvXnpE1kX0VGoKX4_-qwQ",authDomain:"coop-alqods.firebaseapp.com",projectId:"coop-alqods",storageBucket:"coop-alqods.firebasestorage.app",messagingSenderId:"828903299954",appId:"1:828903299954:web:6ea788ee4641b7cc271beb"};
+window.FBON=window.FBCFG.projectId!=="PASTE_HERE";
+</script>
+<script>
+var S={members:[],milk:[],tx:[],news:[],prods:[],price:0,cat:[],arch:{},trans:0,pin:'',workers:[]},role='member',tab='m',me='',per='',wk=null;
+if(!window.FBON){try{var raw=localStorage.getItem('qods');if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}}
+var FBON=!!window.FBON,snap={},rt=null;
+var LOADMSG='جاري تحميل المعلومات من الإنترنت، عاود بعد لحظة. إلا بقات هاد الرسالة تأكد من الإنترنت.';
+function clean(o){return JSON.parse(JSON.stringify(o))}
+function canon(o){if(Array.isArray(o))return '['+o.map(canon).join(',')+']';if(o&&typeof o=='object')return '{'+Object.keys(o).sort().map(function(k){return JSON.stringify(k)+':'+canon(o[k])}).join(',')+'}';return JSON.stringify(o)}
+function group(arr,pre){var g={};(arr||[]).forEach(function(e){var k=pre+'_'+String(e.d||'0000-00').slice(0,7);(g[k]=g[k]||{v:[]}).v.push(e)});return g}
+function docsOf(){var d={members:{v:S.members},tx:{v:S.tx},news:{v:S.news},cat:{v:S.cat},workers:{v:S.workers},settings:{price:S.price,trans:S.trans,pin:S.pin}};Object.assign(d,group(S.milk,'milk'),group(S.prods,'prods'));Object.keys(S.arch).forEach(function(k){d['arch_'+k]={v:S.arch[k]}});return clean(d)}
+function save(){
+  if(!FBON){try{localStorage.setItem('qods',JSON.stringify(S))}catch(e){}return}
+  if(!window.FB||!window.FBREADY)return;
+  var d=docsOf();
+  Object.keys(snap).forEach(function(k){if(!(k in d)&&/^(milk|prods)_/.test(k))d[k]={v:[]}});
+  Object.keys(d).forEach(function(k){var j=canon(d[k]);if(snap[k]!==j){snap[k]=j;window.FB.set(k,d[k])}})
+}
+function renderSoon(){clearTimeout(rt);rt=setTimeout(function(){var a=document.activeElement,m=document.getElementById('main');if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&m.contains(a)){renderSoon();return}render()},400)}
+window.FBapply=function(docs){var T={members:[],tx:[],news:[],cat:[],workers:[],milk:[],prods:[]},A={};
+  Object.keys(docs).forEach(function(k){var x=docs[k];snap[k]=canon(x);
+    if(k=='settings'){S.price=x.price||0;S.trans=x.trans||0;S.pin=x.pin||''}
+    else if(/^milk_/.test(k))T.milk=T.milk.concat(x.v||[]);
+    else if(/^prods_/.test(k))T.prods=T.prods.concat(x.v||[]);
+    else if(/^arch_/.test(k))A[k.slice(5)]=x.v;
+    else if(T[k])T[k]=x.v||[]});
+  Object.assign(S,T);S.arch=A;window.FBREADY=true;renderSoon()};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(n){return Number(n).toLocaleString('fr-FR',{maximumFractionDigits:2})}
+var today=new Date().toISOString().slice(0,10),month=today.slice(0,7);
+function v(id){return document.getElementById(id).value.trim()}
+function name(id){var m=S.members.find(function(x){return x.id==id});return m?m.name:'—'}
+function uid(){return Date.now()+Math.floor(Math.random()*1e3)}
+var TABS=[['m','الأعضاء'],['l','الحليب'],['p','المنتوجات'],['q','التصفية'],['a','المحاسبة'],['n','البريد']];
+
+function render(){autoArch();fixN();if(role=='admin'&&!wk)adm=true;var inn=role=='admin'||(role=='member'&&mk);['rW','rA'].forEach(function(i){document.getElementById(i).style.display=adm?'':'none'});var rm=document.getElementById('rM');rm.textContent=adm?'عضو':'دخول';rm.style.display=(adm||!inn)?'':'none';document.getElementById('rX').style.display=inn?'':'none';
+  document.getElementById('rA').setAttribute('aria-pressed',role=='admin'&&!wk);document.getElementById('rW').setAttribute('aria-pressed',!!wk);
+  document.getElementById('rM').setAttribute('aria-pressed',role=='member');
+  if(wk)tab=wk.kind=='milk'?'l':'p';document.getElementById('nav').innerHTML=TABS.filter(function(t){return !wk||t[0]==tab}).map(function(t){return '<button data-tab="'+t[0]+'"'+(tab==t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>'}).join('');
+  var h='';
+  if(role=='member'&&!mk){document.getElementById('nav').innerHTML='';document.getElementById('main').innerHTML=homeUI();return}
+  if(tab=='m')h=members();else if(tab=='l')h=milk();else if(tab=='p')h=prods();else if(tab=='q')h=settle();else if(tab=='a')h=accounts();else h=news();
+  document.getElementById('main').innerHTML=h;if(role=='member')Array.prototype.forEach.call(document.querySelectorAll('#main select'),function(s){if(s.id=='me'||s.dataset.act=='setMe'){var c=s.closest('.card');if(c)c.style.display='none'}});
+}
+
+function members(){
+  var h='<h2>الأعضاء المنخرطون ('+S.members.length+')</h2>';
+  if(role=='admin')h+='<div class="card"><label for="mn">الاسم الكامل</label><input id="mn"><label for="mp">رقم الهاتف</label><input id="mp" type="tel" inputmode="tel"><label for="mnum">رقم الانخراط (اختياري، إلا تركته خالي غيتعطى تلقائيا)</label><input id="mnum" type="number" min="1" inputmode="numeric"><label for="mc">الرمز السري للعضو (4 أرقام على الأقل)</label><input id="mc" type="password" inputmode="numeric"><button class="p" data-act="addM">إضافة عضو</button></div><button class="x" data-act="chgPin">تغيير الرمز السري</button>';
+  if(role=='admin')h+=wkUI();
+  if(!S.members.length)return h+'<div class="empty">لا يوجد أعضاء بعد.'+(role=='admin'?' أضف أول عضو من الاستمارة أعلاه.':'')+'</div>';
+  return h+S.members.map(function(m,i){if(role!='admin'&&m.id!=me)return '';return '<div class="card row"><div class="big" style="font-size:34px;min-width:52px;text-align:center">'+(m.n||i+1)+'</div><div style="flex:1"><b>'+esc(m.name)+'</b><div class="mute">'+esc(m.phone||'بدون هاتف')+' — رقم الانخراط '+(m.n||i+1)+'</div></div>'+(role=='admin'?'<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="x" data-act="setMN" data-id="'+m.id+'">تغيير الرقم</button><button class="x" data-act="setMP" data-id="'+m.id+'">'+(m.pin?'تغيير الرمز':'تعيين رمز')+'</button><button class="x" data-act="delM" data-id="'+m.id+'">حذف</button></span>':'')+'</div>'}).join('');
+}
+
+function milk(){
+  var h='<h2>الحليب</h2>';
+  if(!S.members.length)return h+'<div class="empty">أضف الأعضاء أولا لتسجيل الحليب.</div>';
+  var opts=S.members.map(function(m){return '<option value="'+m.id+'"'+(m.id==me?' selected':'')+'>'+esc(m.name)+'</option>'}).join('');
+  var list=S.milk;
+  if(role=='member'){
+    if(!me)me=S.members[0].id;
+    h+='<div class="card"><label for="me">أنا</label><select id="me" data-act="setMe">'+opts+'</select></div>';
+    list=list.filter(function(e){return e.m==me});
+  }else{
+    h+='<div class="card"><label for="lm">العضو</label><select id="lm">'+opts+'</select><label for="ls">الفترة</label><select id="ls"><option value="am">الصباح</option><option value="pm">المساء</option></select><label for="ll">الكمية (لتر)</label><input id="ll" type="number" min="0" step="0.5" inputmode="decimal"><label for="ld">التاريخ</label><input id="ld" type="date" value="'+today+'"><button class="p" data-act="addL">تسجيل الحليب</button></div>';
+  }
+  var cp=month+(+today.slice(8,10)<=15?'-a':'-b'),cl=list.filter(function(e){return inP(e.d,cp)});
+  function sum(a,s){return a.filter(function(e){return !s||e.s==s}).reduce(function(t,e){return t+e.l},0)}
+  h+='<div class="card"><div class="mute">'+(role=='admin'?'مجموع التعاونية':'مجموعي')+' في الـ 15 يوم الحالية ('+(cp.slice(8)=='a'?'من 1 إلى 15':'من 16 إلى آخر الشهر')+')</div><div class="big">'+fmt(sum(cl))+' <span style="font-size:18px">لتر</span></div><div class="row mute" style="margin-top:6px"><span>الصباح: <b>'+fmt(sum(cl,'am'))+'</b></span><span>المساء: <b>'+fmt(sum(cl,'pm'))+'</b></span></div></div>';
+  if(role=='admin'){
+    var ks=[];S.members.forEach(function(m){var a=cl.filter(function(e){return e.m==m.id});if(a.length)ks.push('<div class="card"><b>'+esc(m.name)+'</b><div class="row mute"><span>الصباح: '+fmt(sum(a,'am'))+'</span><span>المساء: '+fmt(sum(a,'pm'))+'</span><b>'+fmt(sum(a))+' لتر</b></div></div>')});
+    
+    if(ks.length)h+='<h2>حسب العضو (15 يوم)</h2>'+ks.join('');
+  }
+  var last=list.slice().sort(function(a,b){return b.d<a.d?-1:1}).slice(0,30);
+  if(!last.length)return h+'<div class="empty">لا توجد تسجيلات للحليب بعد.</div>';
+  return h+'<h2>آخر التسجيلات</h2>'+last.map(function(e){return '<div class="card row"><div>'+esc(name(e.m))+'<div class="mute">'+esc(e.d)+(e.s=='am'?'، الصباح':e.s=='pm'?'، المساء':'')+'</div></div><b>'+fmt(e.l)+' لتر</b>'+(role=='admin'?'<button class="x" data-act="delL" data-id="'+e.id+'">حذف</button>':'')+'</div>'}).join('');
+}
+
+function prods(){
+  var h='<h2>المنتوجات المأخوذة من التعاونية</h2>';
+  if(!S.members.length)return h+'<div class="empty">أضف الأعضاء أولا.</div>';
+  var list=S.prods;
+  if(role=='member'){
+    if(!me)me=S.members[0].id;
+    h+='<div class="card"><label for="me">أنا</label><select id="me">'+S.members.map(function(m){return '<option value="'+m.id+'"'+(m.id==me?' selected':'')+'>'+esc(m.name)+'</option>'}).join('')+'</select></div>';
+    list=list.filter(function(p){return p.m==me});
+  }else h+='<div class="card"><label for="pm">العضو</label><select id="pm">'+S.members.map(function(m){return '<option value="'+m.id+'">'+esc(m.name)+'</option>'}).join('')+'</select><label for="pt">المنتوج</label><input id="pt" list="cl" autocomplete="off" placeholder="مثلا: شمندر"><datalist id="cl">'+S.cat.map(function(c){return '<option value="'+esc(c.t)+'">'}).join('')+'</datalist><label for="pq">الكمية</label><input id="pq" type="number" min="0" step="any" value="1" inputmode="decimal"><div id="pv" class="mute" style="margin-top:8px"></div><label for="pd">التاريخ</label><input id="pd" type="date" value="'+today+'"><button class="p" data-act="addP">تسجيل المنتوج</button></div>';
+  h+='<h2>لائحة أثمنة التعاونية</h2>';
+  if(role=='admin'&&!wk)h+='<div class="card"><label for="cn">اسم المنتوج</label><input id="cn"><label for="cp">الثمن للوحدة (درهم)</label><input id="cp" type="number" min="0" step="any" inputmode="decimal"><button class="p" data-act="addC">إضافة للائحة</button></div>';
+  h+=S.cat.length?S.cat.map(function(c){return '<div class="card row"><b>'+esc(c.t)+'</b><span>'+fmt(c.p)+' درهم'+(role=='admin'&&!wk?' <button class="x" data-act="delC" data-id="'+c.id+'">حذف</button>':'')+'</span></div>'}).join(''):'<div class="empty">لا توجد أثمنة بعد.</div>';
+  h+='<h2>المنتوجات المسجلة</h2>';
+  if(!list.length)return h+'<div class="empty">لا توجد منتوجات مسجلة.</div>';
+  return h+list.slice().sort(function(a,b){return b.d<a.d?-1:1}).slice(0,20).map(function(p){return '<div class="card row"><div>'+esc(p.t)+(p.q?' × '+fmt(p.q):'')+'<div class="mute">'+esc(name(p.m))+'، '+esc(p.d)+'</div></div><b class="out">'+fmt(p.a)+' درهم</b>'+(role=='admin'?'<button class="x" data-act="delP" data-id="'+p.id+'">حذف</button>':'')+'</div>'}).join('');
+}
+function periods(){var r=[],d=new Date();for(var k=0;k<2;k++){var y=d.getFullYear(),m=d.getMonth()+1-k;if(m<1){m+=12;y--}var p=y+'-'+(m<10?'0':'')+m;r.push([p+'-b','من 16 إلى آخر الشهر ('+p+')'],[p+'-a','من 1 إلى 15 ('+p+')'])}return r}
+function inP(d,k){if(d.slice(0,7)!=k.slice(0,7))return false;var day=+d.slice(8,10);return k.slice(8)=='a'?day<=15:day>15}
+async function sha(s){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('qods:'+s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+async function goAdmin(){try{if(FBON&&!window.FBREADY)return say(LOADMSG);
+  if(!S.pin){var a=prompt('أول مرة: اختر رمزا سريا للمسؤول (4 أرقام على الأقل)');if(!a||a.length<4)return;var b=prompt('أعد كتابة الرمز للتأكيد');if(a!==b)return alert('الرمزان غير متطابقين');S.pin=await sha(a);save();role='admin';wk=null;return render()}
+  var c=prompt('أدخل الرمز السري للمسؤول');if(!c)return;if(await sha(c)===S.pin){role='admin';wk=null;render()}else alert('الرمز غير صحيح')
+}catch(e){alert('تعذر التحقق من الرمز')}}
+async function chgPin(){try{var o=prompt('الرمز الحالي');if(!o||await sha(o)!==S.pin)return alert('الرمز غير صحيح');var n=prompt('الرمز الجديد (4 أرقام على الأقل)');if(!n||n.length<4)return;S.pin=await sha(n);save();alert('تم تغيير الرمز')}catch(e){alert('تعذر تغيير الرمز')}}
+function wkUI(){return '<h2>العمال</h2><div class="card"><label for="wn">اسم العامل</label><input id="wn"><label for="wt">المهمة</label><select id="wt"><option value="milk">جامع الحليب</option><option value="store">مسؤول المنتوجات</option></select><label for="wp">الرمز السري (4 أرقام على الأقل)</label><input id="wp" type="password" inputmode="numeric"><button class="p" data-act="addW">إضافة عامل</button></div>'+S.workers.map(function(w){return '<div class="card row"><div><b>'+esc(w.name)+'</b><div class="mute">'+(w.kind=='milk'?'جامع الحليب':'مسؤول المنتوجات')+'</div></div><span style="display:flex;gap:6px"><button class="x" data-act="setWP" data-id="'+w.id+'">تغيير الرمز</button><button class="x" data-act="delW" data-id="'+w.id+'">حذف</button></span></div>'}).join('')+'<h2>قائمة الأعضاء</h2>'}
+async function addW(){var n=v('wn'),p=v('wp');if(!n||p.length<4)return alert('اكتب الاسم ورمزا من 4 أرقام على الأقل');try{var h=await sha(p);if(h===S.pin||S.workers.some(function(w){return w.pin===h}))return alert('هذا الرمز مستعمل، اختر رمزا آخر');S.workers.push({id:uid(),name:n,kind:v('wt'),pin:h});save();render()}catch(e){alert('تعذر الحفظ')}}
+async function goWorker(){try{if(FBON&&!window.FBREADY)return say(LOADMSG);var c=prompt('أدخل الرمز السري ديالك (عامل)');if(!c)return;var h=await sha(c),w=S.workers.find(function(x){return x.pin===h});if(!w)return alert('الرمز غير صحيح');wk=w;role='admin';render()}catch(e){alert('تعذر التحقق')}}
+function ck(d){d=d||today;return d.slice(0,7)+(+d.slice(8,10)<=15?'-a':'-b')}
+function calc(m,k,pr){var L=0,am=0,pm=0,D=0;S.milk.forEach(function(e){if(e.m==m.id&&inP(e.d,k)){L+=e.l;if(e.s=='am')am+=e.l;if(e.s=='pm')pm+=e.l}});S.prods.forEach(function(p){if(p.m==m.id&&inP(p.d,k))D+=p.a});var val=L*pr,tr=L*(S.trans||0);return{m:m.id,L:L,am:am,pm:pm,D:D,val:val,tr:tr,rest:val-D-tr}}
+function row(m,k){var a=S.arch[k];if(a)return a.rows.find(function(r){return r.m==m.id})||{L:0,D:0,val:0,rest:0};return calc(m,k,S.price)}
+function autoArch(){if(!S.price)return;var cur=ck(),ks={};S.milk.concat(S.prods).forEach(function(e){var k=ck(e.d);if(k<cur&&!S.arch[k])ks[k]=1});var ch=false;Object.keys(ks).forEach(function(k){S.arch[k]={price:S.price,rows:S.members.map(function(m){return calc(m,k,S.price)})};ch=true});if(ch)save()}
+function pers(){var ks={};ks[ck()]=1;Object.keys(S.arch).forEach(function(k){ks[k]=1});return Object.keys(ks).sort().reverse().map(function(k){return [k,(k.slice(8)=='a'?'من 1 إلى 15':'من 16 إلى آخر الشهر')+' ('+k.slice(0,7)+')'+(k==ck()?'، الحالية':'، محفوظة')]})}
+function settle(){
+  var h='<h2>تصفية الحساب كل 15 يوم</h2>';
+  if(!S.members.length)return h+'<div class="empty">أضف الأعضاء أولا.</div>';
+  var P=pers();if(!per)per=ck();
+  h+='<div class="card"><label for="pr">الفترة</label><select id="pr">'+P.map(function(x){return '<option value="'+x[0]+'"'+(x[0]==per?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>';
+  if(role=='admin')h+='<label for="pc">ثمن اللتر (درهم)</label><input id="pc" type="number" min="0" step="0.05" inputmode="decimal" value="'+(S.price||'')+'"><label for="ptr">اقتطاع النقل (درهم لكل لتر)</label><input id="ptr" type="number" min="0" step="any" inputmode="decimal" value="'+(S.trans||'')+'"><button class="p" data-act="setPrice">حفظ الأثمنة</button>';
+  h+='</div>';
+  if(!S.price)return h+'<div class="empty">'+(role=='admin'?'أدخل ثمن اللتر لحساب المبالغ.':'لم يتم تحديد ثمن اللتر بعد.')+'</div>';
+  if(role=='member'&&!me)me=S.members[0].id;
+  var ms=role=='admin'?S.members:S.members.filter(function(m){return m.id==me});
+  if(role=='member')h+='<div class="card"><label for="me">أنا</label><select id="me">'+S.members.map(function(m){return '<option value="'+m.id+'"'+(m.id==me?' selected':'')+'>'+esc(m.name)+'</option>'}).join('')+'</select></div>';
+  var T=0,html='';
+  ms.forEach(function(m){
+    var r=row(m,per),L=r.L,D=r.D,tr=r.tr||0,val=r.val,rest=r.rest;
+    
+    
+    T+=rest;
+    html+='<div class="card"><b>'+esc(m.name)+'</b><div class="row mute" style="margin-top:4px"><span>الحليب: '+fmt(L)+' لتر</span><span>القيمة: '+fmt(val)+' درهم</span></div><div class="row mute"><span>المنتوجات المخصومة</span><span class="out">−'+fmt(D)+' درهم</span></div><div class="row mute"><span>اقتطاع النقل</span><span class="out">−'+fmt(tr)+' درهم</span></div><div class="row" style="margin-top:6px"><span>'+(rest<0?'عليه للتعاونية':'الباقي للأداء')+'</span><b class="'+(rest<0?'out':'in')+'" style="font-size:20px">'+fmt(Math.abs(rest))+' درهم</b></div></div>';
+  });
+  return h+html+(role=='admin'?'<div class="card row"><b>مجموع الباقي للأداء</b><b>'+fmt(T)+' درهم</b></div>':'');
+}
+function accounts(){
+  var h='<h2>المحاسبة</h2>';
+  if(role!='admin')return h+'<div class="empty">هذا القسم مخصص للمسؤولين فقط.</div>';
+  var i=0,o=0;S.tx.forEach(function(t){if(t.k=='in')i+=t.a;else o+=t.a});
+  h+='<div class="card"><div class="mute">الرصيد</div><div class="big">'+fmt(i-o)+' <span style="font-size:18px">درهم</span></div><div class="row mute" style="margin-top:6px"><span>المداخيل <b class="in">'+fmt(i)+'</b></span><span>المصاريف <b class="out">'+fmt(o)+'</b></span></div></div>';
+  h+='<div class="card"><label for="tk">النوع</label><select id="tk"><option value="in">مدخول</option><option value="out">مصروف</option></select><label for="tl">البيان</label><input id="tl"><label for="ta">المبلغ (درهم)</label><input id="ta" type="number" min="0" inputmode="decimal"><label for="td">التاريخ</label><input id="td" type="date" value="'+today+'"><button class="p" data-act="addT">حفظ العملية</button></div>';
+  if(!S.tx.length)return h+'<div class="empty">لا توجد عمليات بعد.</div>';
+  return h+S.tx.slice().sort(function(a,b){return b.d<a.d?-1:1}).slice(0,15).map(function(t){return '<div class="card row"><div>'+esc(t.t)+'<div class="mute">'+esc(t.d)+'</div></div><span class="'+t.k+'">'+(t.k=='in'?'+':'−')+fmt(t.a)+'</span></div>'}).join('');
+}
+
+function news(){
+  var h='<h2>البريد والاستدعاءات</h2>';
+  if(role=='member'&&S.members.length){if(!me)me=S.members[0].id;h+='<div class="card"><label for="me">أنا</label><select id="me">'+S.members.map(function(m){return '<option value="'+m.id+'"'+(m.id==me?' selected':'')+'>'+esc(m.name)+'</option>'}).join('')+'</select></div>'}
+  if(role=='admin')h+='<div class="card"><label for="nt">العنوان</label><input id="nt"><label for="nb">النص</label><textarea id="nb" rows="3"></textarea><label>المرسل إليهم (الكل محدد، ألغ التحديد عمن لا تريد)</label>'+S.members.map(function(m){return '<label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin:4px 0"><input type="checkbox" class="rc" value="'+m.id+'" checked style="width:auto"> '+esc(m.name)+'</label>'}).join('')+'<button class="p" data-act="addN">إرسال</button></div>';
+  var L=S.news.filter(function(n){return role=='admin'||!n.to||n.to.map(String).indexOf(String(me))>-1});if(!L.length)return h+'<div class="empty">لا توجد رسائل حاليا.</div>';
+  return h+L.slice().reverse().map(function(n){return '<div class="card"><b>'+esc(n.t)+'</b><div class="mute">'+esc(n.d)+(role=='admin'?'، إلى: '+(n.to?n.to.length+' من الأعضاء':'الجميع'):'')+'</div><p style="margin:6px 0 0;white-space:pre-wrap">'+esc(n.b)+'</p></div>'}).join('');
+}
+
+document.addEventListener('click',function(e){
+  var el=e.target.closest('button');if(!el)return;
+  if(el.id=='rA'){goAdmin();return}
+  if(el.id=='rW'){goWorker();return}
+  if(el.id=='rX'){mk=null;adm=false;me='';role='member';wk=null;return render()}
+  if(el.id=='hm'){goLogin();return}
+  if(el.id=='rM'){if(adm)goMember();else goLogin();return}
+  if(el.dataset.tab){tab=el.dataset.tab;window.scrollTo(0,0);return render()}
+  var a=el.dataset.act;if(!a)return;if(role!='admin')return;
+  if(wk&&!((a=='addL'||a=='delL')&&wk.kind=='milk'||(a=='addP'||a=='delP')&&wk.kind=='store'))return;
+  if(a=='addM'){addMem();return}else if(a=='setMP'){setMemPin(el.dataset.id);return}else if(a=='setMN'){setMemNum(el.dataset.id);return}
+  else if(a=='delM'){if(!confirm('حذف هذا العضو؟'))return;S.members=S.members.filter(function(m){return m.id!=el.dataset.id})}
+  else if(a=='addL'){var l=parseFloat(v('ll'));if(!(l>0))return;S.milk.push({id:uid(),m:v('lm'),l:l,s:v('ls'),d:v('ld')||today});me=v('lm')}
+  else if(a=='addT'){var x=parseFloat(v('ta'));if(!(x>0)||!v('tl'))return;S.tx.push({k:v('tk'),t:v('tl'),a:x,d:v('td')||today})}
+  else if(a=='addN'){if(!v('nt'))return;var ch=[].slice.call(document.querySelectorAll('.rc')),to=ch.filter(function(c){return c.checked}).map(function(c){return c.value});if(!to.length)return alert('اختر عضوا واحدا على الأقل');S.news.push({t:v('nt'),b:v('nb'),d:today,to:to.length==ch.length?null:to})}
+  else if(a=='addP'){var q=parseFloat(v('pq'))||0,c=cat(v('pt'));if(!c||!(q>0))return alert('اختر منتوجا من لائحة الأثمنة وحدد الكمية');S.prods.push({id:uid(),m:v('pm'),t:c.t,q:q,u:c.p,a:c.p*q,d:v('pd')||today})}
+  else if(a=='addC'){var cv=parseFloat(v('cp'));if(!v('cn')||!(cv>=0))return;S.cat.push({id:uid(),t:v('cn'),p:cv})}
+  else if(a=='delC'){if(!confirm('حذف؟'))return;S.cat=S.cat.filter(function(c){return c.id!=el.dataset.id})}
+  else if(a=='delP'){if(!confirm('حذف؟'))return;S.prods=S.prods.filter(function(p){return p.id!=el.dataset.id})}
+  else if(a=='delL'){if(!confirm('حذف؟'))return;S.milk=S.milk.filter(function(x){return x.id!=el.dataset.id})}
+  else if(a=='setPrice'){S.price=parseFloat(v('pc'))||0;S.trans=parseFloat(v('ptr'))||0}
+  else if(a=='chgPin'){chgPin();return}
+  else if(a=='addW'){addW();return}
+  else if(a=='setWP'){setWorkPin(el.dataset.id);return}
+  else if(a=='delW'){if(!confirm('حذف؟'))return;S.workers=S.workers.filter(function(w){return w.id!=el.dataset.id})}
+  save();render();
+});
+function cat(n){return S.cat.find(function(c){return c.t==n})}
+function pv(){var el=document.getElementById('pv');if(!el)return;var c=cat(v('pt')),q=parseFloat(v('pq'))||0;el.textContent=!v('pt')?'':c?(fmt(c.p)+' درهم × '+fmt(q)+' = '+fmt(c.p*q)+' درهم'):'هذا المنتوج غير موجود في لائحة الأثمنة'}
+document.addEventListener('input',function(e){if(e.target.id=='pt'||e.target.id=='pq')pv()});
+document.addEventListener('change',function(e){if(e.target.id=='me'){me=e.target.value;render()}if(e.target.id=='pr'){per=e.target.value;render()}});
+render();
+function dlg(msg,opt){return new Promise(function(res){var o=document.createElement('div');o.setAttribute('role','dialog');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:99';var c=document.createElement('div');c.className='card';c.style.cssText='width:100%;max-width:360px;margin:0';var p=document.createElement('p');p.textContent=msg;p.style.margin='0 0 8px';c.appendChild(p);var i=null;if(opt.input){i=document.createElement('input');i.type=opt.plain?'text':'password';i.inputMode='numeric';c.appendChild(i)}var r=document.createElement('div');r.className='row';r.style.marginTop='12px';function done(x){o.remove();res(x)}var ok=document.createElement('button');ok.className='p';ok.style.marginTop='0';ok.textContent='موافق';ok.onclick=function(){done(i?i.value:true)};r.appendChild(ok);if(opt.cancel){var no=document.createElement('button');no.className='p';no.style.cssText='margin-top:0;background:var(--line);color:var(--ink)';no.textContent='إلغاء';no.onclick=function(){done(i?null:false)};r.appendChild(no)}c.appendChild(r);o.appendChild(c);document.body.appendChild(o);if(i)i.focus()})}
+function say(m){return dlg(m,{})}
+var mk=null,adm=false;
+function fixN(){var mx=0;S.members.forEach(function(m){if(m.n>mx)mx=m.n});S.members.forEach(function(m){if(!m.n)m.n=++mx})}
+function homeUI(){var f=[['🥛','تتبع الحليب','الصباح والمساء لكل عضو'],['💰','حساب كل 15 يوم','المجموع والاقتطاعات والباقي للأداء'],['📢','رسائل التعاونية','استدعاءات وإعلانات للأعضاء']];return '<div style="text-align:center;padding:28px 8px 18px"><div style="font-size:64px;line-height:1">🐄🥛</div><h2 style="margin:12px 0 4px;font-size:24px">مرحبا بك في تعاونية القدس</h2><p class="mute" style="margin:0 0 18px">تسيير الأعضاء والحليب والحسابات في مكان واحد</p><button id="hm" class="p" style="width:100%;font-size:18px">دخول بالرمز السري</button></div>'+f.map(function(x){return '<div class="card row"><span style="font-size:30px">'+x[0]+'</span><div style="flex:1;margin-inline-start:12px"><b>'+x[1]+'</b><div class="mute">'+x[2]+'</div></div></div>'}).join('')}
+async function goLogin(){try{if(FBON&&!window.FBREADY)return say(LOADMSG);if(!S.pin)return goAdmin();forgot=false;var c=await askF('أدخل الرمز السري ديالك');if(forgot){if(await yes('غادي نمسحو كل المعلومات (الأعضاء، الحليب، المنتوجات...) ونبداو من الصفر. واش متأكد؟')){try{localStorage.removeItem('qods')}catch(e){}S={members:[],milk:[],tx:[],news:[],prods:[],price:0,cat:[],arch:{},trans:0,pin:'',workers:[]};role='member';wk=null;mk=null;me='';render();say('تم مسح المعلومات. ضغط على «دخول» لاختيار رمز جديد للمسؤول.')}return}if(!c)return;var h=await sha(c);if(h===S.pin){role='admin';wk=null;mk=null;return render()}var w=S.workers.find(function(x){return x.pin===h});if(w){wk=w;role='admin';mk=null;return render()}var m=S.members.find(function(x){return x.pin===h});if(m){mk=m;me=m.id;role='member';wk=null;return render()}say('الرمز غير صحيح')}catch(e){say('تعذر التحقق')}}
+function codeUsed(h,skip){return h===S.pin||S.workers.some(function(w){return w.pin===h})||S.members.some(function(m){return m.pin===h&&m.id!=skip})}
+async function addMem(){var n=v('mn'),c=v('mc');if(!n)return;if(c.length<4)return say('اكتب الاسم ورمزا سريا من 4 أرقام على الأقل للعضو');try{var h=await sha(c);if(codeUsed(h))return say('هذا الرمز مستعمل، اختر رمزا آخر');var nn=parseInt(v('mnum'));if(nn>0&&S.members.some(function(x){return x.n==nn}))return say('هذا الرقم مستعمل عند عضو آخر');S.members.push({id:uid(),name:n,phone:v('mp'),pin:h,n:nn>0?nn:undefined});save();render()}catch(e){say('تعذر الحفظ')}}
+async function setWorkPin(id){try{var c=await ask('الرمز السري الجديد للعامل (4 أرقام على الأقل)');if(!c||c.length<4)return;var h=await sha(c);if(codeUsed(h,id))return say('هذا الرمز مستعمل، اختر رمزا آخر');var w=S.workers.find(function(x){return x.id==id});if(!w)return;w.pin=h;save();render()}catch(e){say('تعذر الحفظ')}}
+async function setMemNum(id){var m=S.members.find(function(x){return x.id==id});if(!m)return;var c=await dlg('رقم الانخراط الجديد للعضو «'+m.name+'»',{input:1,cancel:1,plain:1});var nn=parseInt(c);if(!(nn>0))return;if(S.members.some(function(x){return x.n==nn&&x.id!=id}))return say('هذا الرقم مستعمل عند عضو آخر');m.n=nn;save();render()}
+async function setMemPin(id){try{var c=await ask('الرمز السري الجديد للعضو (4 أرقام على الأقل)');if(!c||c.length<4)return;var h=await sha(c);if(codeUsed(h,id))return say('هذا الرمز مستعمل، اختر رمزا آخر');var m=S.members.find(function(x){return x.id==id});if(!m)return;m.pin=h;save();render()}catch(e){say('تعذر الحفظ')}}
+async function goMember(){try{if(FBON&&!window.FBREADY)return say(LOADMSG);if(!S.members.some(function(m){return m.pin}))return say('ما كاين حتى رمز للأعضاء بعد. المسؤول خاصو يعين رمز لكل عضو.');var c=await ask('أدخل الرمز السري ديالك (عضو)');if(!c)return;var h=await sha(c),m=S.members.find(function(x){return x.pin===h});if(!m)return say('الرمز غير صحيح');mk=m;me=m.id;role='member';wk=null;render()}catch(e){say('تعذر التحقق')}}
+function yes(m){return dlg(m,{cancel:1})}
+function ask(m){return dlg(m,{input:1,cancel:1})}
+window.alert=function(m){say(m)};
+window.confirm=function(){return true};
+document.addEventListener('click',async function(e){var b=e.target.closest&&e.target.closest('button');if(!b||!/^del/.test(b.dataset.act||'')||b.dataset.ok)return;e.stopImmediatePropagation();e.preventDefault();if(await yes('تأكيد الحذف؟')){b.dataset.ok='1';b.click()}},true);
+async function goAdmin(){try{if(FBON&&!window.FBREADY)return say(LOADMSG);
+  if(!S.pin){var a=await ask('أول مرة: اختر رمزا سريا للمسؤول (4 أرقام على الأقل)');if(!a||a.length<4)return;var b=await ask('أعد كتابة الرمز للتأكيد');if(a!==b)return say('الرمزان غير متطابقين');S.pin=await sha(a);save();role='admin';wk=null;return render()}
+  var c=await ask('أدخل الرمز السري للمسؤول');if(!c)return;if(await sha(c)===S.pin){role='admin';wk=null;render()}else say('الرمز غير صحيح')
+}catch(e){say('تعذر التحقق من الرمز')}}
+async function chgPin(){try{var o=await ask('الرمز الحالي');if(!o||await sha(o)!==S.pin)return say('الرمز غير صحيح');var n=await ask('الرمز الجديد (4 أرقام على الأقل)');if(!n||n.length<4)return;S.pin=await sha(n);save();say('تم تغيير الرمز')}catch(e){say('تعذر تغيير الرمز')}}
+async function goWorker(){try{if(FBON&&!window.FBREADY)return say(LOADMSG);var c=await ask('أدخل الرمز السري ديالك (عامل)');if(!c)return;var h=await sha(c),w=S.workers.find(function(x){return x.pin===h});if(!w)return say('الرمز غير صحيح');wk=w;role='admin';render()}catch(e){say('تعذر التحقق')}}
+async function sha(s){s='qods:'+s;try{if(window.crypto&&crypto.subtle){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}}catch(e){}var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 'f'+(4294967296*(2097151&h2)+(h1>>>0)).toString(16)}
+var forgot=false;
+function askF(m){var pr=dlg(m,{input:1,cancel:1});var o=document.body.lastElementChild,c=o.firstChild,f=document.createElement('button');f.className='x';f.style.marginTop='10px';f.textContent='نسيت الرمز؟';if((!FBON&&location.hash=='#reset')){f.onclick=function(){forgot=true;c.querySelectorAll('button')[1].click()};c.appendChild(f)}else{var t=document.createElement('p');t.className='mute';t.style.marginTop='10px';t.textContent='نسيتي الرمز؟ طلبو من المسؤول.';c.appendChild(t)}return pr}
+async function goAdmin(){try{if(FBON&&!window.FBREADY)return say(LOADMSG);
+  if(!S.pin){var a=await ask('أول مرة: اختر رمزا سريا للمسؤول (4 أرقام على الأقل)');if(!a||a.length<4)return;var b=await ask('أعد كتابة الرمز للتأكيد');if(a!==b)return say('الرمزان غير متطابقين');S.pin=await sha(a);save();role='admin';wk=null;return render()}
+  forgot=false;var c=await askF('أدخل الرمز السري للمسؤول');
+  if(forgot){if(await yes('غادي نمسحو كل المعلومات (الأعضاء، الحليب، المنتوجات...) ونبداو من الصفر. واش متأكد؟')){try{localStorage.removeItem('qods')}catch(e){}S={members:[],milk:[],tx:[],news:[],prods:[],price:0,cat:[],arch:{},trans:0,pin:'',workers:[]};role='member';wk=null;render();say('تم مسح المعلومات. ضغط على «مسؤول» لاختيار رمز جديد.')}return}
+  if(!c)return;if(await sha(c)===S.pin){role='admin';wk=null;render()}else say('الرمز غير صحيح')
+}catch(e){say('تعذر التحقق من الرمز')}}
+</script><script type="module">
+if(window.FBON){
+  try{
+    const A=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+    const F=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+    const app=A.initializeApp(window.FBCFG);const db=F.getFirestore(app);
+    window.FB={set:function(k,d){F.setDoc(F.doc(db,'coop',k),d).catch(function(e){console.error(e);say('تعذر الحفظ على الإنترنت. تأكد من الاتصال وعاود.')})}};
+    F.onSnapshot(F.collection(db,'coop'),function(q){var docs={};q.forEach(function(d){docs[d.id]=d.data()});window.FBapply(docs)},function(e){console.error(e);say('تعذر الاتصال بقاعدة البيانات. تأكد من الإنترنت ومن إعدادات Firebase.')});
+  }catch(e){console.error(e);say('تعذر تحميل Firebase. تأكد من الإنترنت.')}
+}
+</script>
+</body></html>
