@@ -1,15 +1,33 @@
-/* ربط التطبيق بقاعدة البيانات Firebase */
+/* ربط التطبيق بقاعدة البيانات Firebase والدخول بالحسابات */
 (async function(){
 if(!window.FBON||window.FB)return;
-[...document.body.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});
+[...document.body.childNodes].forEach(n=>{if(n.nodeType===3&&n.textContent.trim())n.remove()});
 try{
 const v='https://www.gstatic.com/firebasejs/10.12.2/';
-const A=await import(v+'firebase-app.js');
-const F=await import(v+'firebase-firestore.js');
-const db=F.getFirestore(A.initializeApp(window.FBCFG));
-window.FB={set:(k,d)=>F.setDoc(F.doc(db,'coop',k),d).catch(e=>{console.error(e);say('تعذر الحفظ على الإنترنت. تأكد من الاتصال وعاود.')})};
-F.onSnapshot(F.collection(db,'coop'),q=>{const docs={};q.forEach(d=>{docs[d.id]=d.data()});window.FBapply(docs)},e=>{console.error(e);say('تعذر الاتصال بقاعدة البيانات. تأكد من الإنترنت ومن إعدادات Firebase.')});
-}catch(e){console.error(e);say('تعذر تحميل Firebase. تأكد من الإنترنت.')}
+const A=await import(v+'firebase-app.js'),F=await import(v+'firebase-firestore.js'),U=await import(v+'firebase-auth.js');
+const app=A.initializeApp(window.FBCFG),db=F.getFirestore(app),auth=U.getAuth(app);
+const fail=e=>{console.error(e);say('تعذر الاتصال أو ما عندكش الصلاحية. تأكد من الإنترنت ومن قواعد Firebase.')};
+window.FB={set:(k,d)=>F.setDoc(F.doc(db,'coop',k),d).catch(fail)};
+window.AUTH={
+ in:(e,p)=>U.signInWithEmailAndPassword(auth,e,p),
+ out:()=>U.signOut(auth).then(()=>location.reload()),
+ pass:p=>U.updatePassword(auth.currentUser,p),
+ create:async(e,p)=>{const a2=U.getAuth(A.getApps().find(a=>a.name=='new')||A.initializeApp(window.FBCFG,'new'));await U.createUserWithEmailAndPassword(a2,e,p);await U.signOut(a2)},
+ put:(c,id,d)=>F.setDoc(F.doc(db,c,id),d).catch(fail),
+ del:(c,id)=>F.deleteDoc(F.doc(db,c,id)).catch(fail)
+};
+U.onAuthStateChanged(auth,user=>{
+ if(!user)return;
+ const email=user.email;
+ if(/^m\d+@/.test(email)){
+  F.onSnapshot(F.doc(db,'members',email),s=>{if(!s.exists())return say('الحساب ديالك مازال ما تفعلش. سول المسؤول.');window.memberIn(s.data())},fail);
+  return;
+ }
+ window.staffIn(email);
+ F.onSnapshot(F.collection(db,'coop'),q=>{const docs={};q.forEach(d=>{docs[d.id]=d.data()});window.FBapply(docs)},fail);
+ ['members','roles'].forEach(c=>F.onSnapshot(F.collection(db,c),q=>{const o={};q.forEach(d=>{o[d.id]=d.data()});window.seen(c,o)},fail));
+});
+}catch(e){console.error(e);say('تعذر تحميل Firebase. تأكد من الإنترنت وحدث الصفحة.')}
 })();
 
 /* تعاونية القدس: PDF لكل عضو، حذف البريد، تغيير الأثمنة */
@@ -181,6 +199,78 @@ document.addEventListener('click',function(e){
     else{var it=S.cat.find(function(c){return c.id==v('xs')}),add=parseFloat(v('xsq'));if(!it||!(add>0))return;if(it.q==null){it.q=0;it.base=sold(it.t)}it.q+=add}
   }
   save();render();
+},true);
+render();
+})();
+
+/* الدخول: المسؤول بالإيمايل، العامل بـ a1، العضو برقم الانخراط */
+(function(){
+var BOSS='khalidaitlhcen4@gmail.com',DOM='@coop-alqods.app',who='',isMember=false,have={members:null,roles:null},timer=null;
+function mail(x){x=x.trim().toLowerCase();return x.indexOf('@')>0?x:(/^\d+$/.test(x)?'m'+x:x)+DOM}
+function memberDoc(m){
+  var me_=Object.assign({},m);delete me_.pin;
+  var arch={};Object.keys(S.arch).forEach(function(k){arch[k]={price:S.arch[k].price,rows:S.arch[k].rows.filter(function(r){return r.m==m.id})}});
+  return clean({members:[me_],milk:S.milk.filter(function(e){return e.m==m.id}),prods:S.prods.filter(function(p){return p.m==m.id}),news:S.news,cat:S.cat,arch:arch,price:S.price,trans:S.trans});
+}
+function publish(){
+  clearTimeout(timer);timer=setTimeout(function(){
+    if(!window.AUTH||!window.FBREADY||isMember||!have.members||!have.roles)return;
+    var ms={},rs={};
+    S.members.forEach(function(m){if(m.acc)ms[m.acc]=memberDoc(m)});
+    S.workers.forEach(function(w){if(w.acc)rs[w.acc]={r:w.kind}});
+    Object.keys(ms).forEach(function(k){if(canon(ms[k])!==canon(have.members[k]||null))AUTH.put('members',k,ms[k])});
+    if(who!==BOSS)return;
+    Object.keys(rs).forEach(function(k){if(canon(rs[k])!==canon(have.roles[k]||null))AUTH.put('roles',k,rs[k])});
+    Object.keys(have.members).forEach(function(k){if(!ms[k])AUTH.del('members',k)});
+    Object.keys(have.roles).forEach(function(k){if(!rs[k])AUTH.del('roles',k)});
+  },900);
+}
+window.seen=function(c,o){have[c]=o;publish()};
+var oSave=save;save=function(){if(isMember)return;oSave();publish()};
+window.staffIn=function(email){who=email;if(email===BOSS){role='admin';wk=null;adm=true;tab='m'}render()};
+window.memberIn=function(d){isMember=true;who='m';Object.assign(S,d,{tx:[],workers:[]});window.FBREADY=true;mk=S.members[0];me=mk.id;role='member';wk=null;render()};
+var oApply=window.FBapply;
+window.FBapply=function(docs){
+  oApply(docs);
+  if(who&&who!==BOSS){var w=S.workers.find(function(x){return x.acc===who});if(!w){say('هاد الحساب ما بقاش مفعل');setTimeout(AUTH.out,2500);return}wk=w;role='admin';mk=null}
+  publish();
+};
+homeUI=function(){return '<div style="text-align:center;padding:16px 0"><div style="font-size:56px">🐄🥛</div><h2>الدخول</h2></div><div class="card"><label for="lu">رقم الانخراط (للعضو) أو اسم الدخول</label><input id="lu" autocomplete="username" autocapitalize="none" dir="ltr"><label for="lp">الرمز السري</label><input id="lp" type="password" autocomplete="current-password" dir="ltr"><button class="p" data-login="1">دخول</button></div>'};
+goLogin=goMember=goAdmin=goWorker=function(){var i=document.getElementById('lu');if(i)i.focus()};
+
+/* حسابات العمال والأعضاء */
+function accUI(){
+  var p=S.workers.map(function(w){return ['w:'+w.id,w.name+(w.acc?' — '+w.acc.split('@')[0]+' ✅':'')]}).concat(S.members.map(function(m){return ['m:'+m.id,(m.n||'')+' '+m.name+(m.acc?' ✅':'')]}));
+  return '<h2>حسابات الدخول</h2><div class="card"><label for="au">الشخص</label><select id="au">'+p.map(function(x){return '<option value="'+x[0]+'">'+esc(x[1])+'</option>'}).join('')+'</select><label for="ap">الرمز السري (6 على الأقل)</label><input id="ap" dir="ltr"><button class="p" data-login="new">تفعيل الحساب</button></div>';
+}
+async function newAcc(){
+  var s=v('au').split(':'),p=v('ap');if(p.length<6)return say('الرمز خاصو 6 أرقام أو حروف على الأقل');
+  var x=(s[0]=='w'?S.workers:S.members).find(function(a){return a.id==s[1]});if(!x)return;
+  if(x.acc)return say('عندو حساب من قبل: '+x.acc.split('@')[0]+'. إلا نسى الرمز، مسح الحساب من Firebase Authentication.');
+  try{
+    var id;
+    if(s[0]=='m'){id='m'+x.n+DOM;await AUTH.create(id,p)}
+    else{for(var u=1;u<60;u++){id='a'+u+DOM;try{await AUTH.create(id,p);break}catch(e){if(e.code!='auth/email-already-in-use')throw e}}}
+    x.acc=id;save();render();say('تفعل الحساب. اسم الدخول: '+(s[0]=='m'?x.n:id.split('@')[0]));
+  }catch(e){say('تعذر تفعيل الحساب: '+(e.code||e.message))}
+}
+var oM=members;members=function(){return oM()+(role=='admin'&&!wk?accUI():'')};
+chgPin=async function(){var n=await ask('الرمز السري الجديد ديالك (6 على الأقل)');if(!n||n.length<6)return;try{await AUTH.pass(n);say('تم تغيير الرمز')}catch(e){say('خرج وعاود دخل، ومن بعد بدل الرمز')}};
+
+var oR=render;render=function(){
+  oR();var $=function(i){return document.getElementById(i)};
+  $('rA').style.display=$('rW').style.display='none';$('rM').style.display=who?'none':'';$('rM').textContent='دخول';$('rX').style.display=who?'':'none';
+  /* الرموز القديمة ما بقاتش مستعملة */
+  ['mc','wp'].forEach(function(i){var e=$(i);if(e&&e.style){e.value=String(Math.random()).slice(2,12);e.style.display='none';var l=document.querySelector('label[for='+i+']');if(l)l.style.display='none'}});
+  [].forEach.call(document.querySelectorAll('[data-act=setMP],[data-act=setWP]'),function(b){b.remove()});
+};
+document.addEventListener('click',async function(e){
+  var b=e.target.closest&&e.target.closest('button');if(!b)return;
+  if(b.id=='rX'){e.stopImmediatePropagation();if(window.AUTH)AUTH.out();return}
+  if(!b.dataset.login)return;
+  if(b.dataset.login=='new'){if(who===BOSS)newAcc();return}
+  if(!window.AUTH)return say('مازال كيتحمل، عاود من بعد لحظة');
+  try{await AUTH.in(mail(v('lu')),v('lp'))}catch(x){say('اسم الدخول أو الرمز غير صحيح')}
 },true);
 render();
 })();
