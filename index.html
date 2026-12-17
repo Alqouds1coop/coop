@@ -260,15 +260,6 @@ async function goAdmin(){try{if(FBON&&!window.FBREADY)return say(LOADMSG);
   if(forgot){if(await yes('غادي نمسحو كل المعلومات (الأعضاء، الحليب، المنتوجات...) ونبداو من الصفر. واش متأكد؟')){try{localStorage.removeItem('qods')}catch(e){}S={members:[],milk:[],tx:[],news:[],prods:[],price:0,cat:[],arch:{},trans:0,pin:'',workers:[]};role='member';wk=null;render();say('تم مسح المعلومات. ضغط على «مسؤول» لاختيار رمز جديد.')}return}
   if(!c)return;if(await sha(c)===S.pin){role='admin';wk=null;render()}else say('الرمز غير صحيح')
 }catch(e){say('تعذر التحقق من الرمز')}}
-</script><script type="module">
-if(window.FBON){
-  try{
-    const A=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
-    const F=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-    const app=A.initializeApp(window.FBCFG);const db=F.getFirestore(app);
-    window.FB={set:function(k,d){F.setDoc(F.doc(db,'coop',k),d).catch(function(e){console.error(e);say('تعذر الحفظ على الإنترنت. تأكد من الاتصال وعاود.')})}};
-    F.onSnapshot(F.collection(db,'coop'),function(q){var docs={};q.forEach(function(d){docs[d.id]=d.data()});window.FBapply(docs)},function(e){console.error(e);say('تعذر الاتصال بقاعدة البيانات. تأكد<script src="fix.js"></script> من الإنترنت ومن إعدادات Firebase.')});
-  }catch(e){console.error(e);say('تعذر تحميل Firebase. تأكد من الإنترنت.')}
-}
 </script>
-</body></html><script src="fix.js"></script>
+<script src="fix.js"></script>
+</body></html>
