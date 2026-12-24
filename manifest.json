@@ -1,0 +1,18 @@
+{
+  "name": "تعاونية القدس",
+  "short_name": "القدس",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/coop/",
+  "scope": "/coop/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1b5e20",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
